@@ -257,8 +257,8 @@ class YouTubeApi(private val http: HttpClient) : SiteApi {
     }
 
     private companion object {
-        /** 移动版站点，页面结构更轻量，适合直接解析。 */
-        const val BASE_URL = "https://m.youtube.com"
+        /** 桌面版站点，返回完整的 ytInitialData 结构。 */
+        const val BASE_URL = "https://www.youtube.com"
         val RENDERER_KEYS = listOf(
             "videoRenderer",
             "compactVideoRenderer",
@@ -266,11 +266,11 @@ class YouTubeApi(private val http: HttpClient) : SiteApi {
             "gridVideoRenderer",
         )
         val PAGE_HEADERS = mapOf(
-            "User-Agent" to HttpClient.MOBILE_UA,
+            "User-Agent" to HttpClient.DESKTOP_UA,
             "Accept-Language" to "en-US,en;q=0.9",
         )
         val STREAM_HEADERS = mapOf(
-            "User-Agent" to HttpClient.MOBILE_UA,
+            "User-Agent" to HttpClient.DESKTOP_UA,
             "Referer" to "$BASE_URL/",
         )
         val CHANNEL_ID_REGEX = Regex("UC[\\w-]{22}")

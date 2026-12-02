@@ -44,9 +44,11 @@ import xuganquan.app.fastman.data.model.toFavoriteEntity
 import xuganquan.app.fastman.data.model.toHistoryEntity
 import xuganquan.app.fastman.data.model.toQueueEntity
 import xuganquan.app.fastman.data.model.toVideo
+import xuganquan.app.fastman.data.prefs.AppLanguage
 import xuganquan.app.fastman.data.prefs.AppSettings
 import xuganquan.app.fastman.data.remote.HttpClient
 import xuganquan.app.fastman.playback.PlaybackController
+import xuganquan.app.fastman.ui.i18n.UiStrings
 import xuganquan.app.fastman.ui.i18n.resolveUiStrings
 import xuganquan.app.fastman.update.UpdateInfo
 
@@ -167,11 +169,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             if (site == null) emptyList() else all.filter { it.siteId == site.id }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val history: StateFlow<List<HistoryEntity>> = database.historyDao().observeAll().stateIn(
-        viewModelScope,
-        SharingStarted.Eagerly,
-        emptyList(),
-    )
+    val history: StateFlow<List<HistoryEntity>> = database.historyDao().observeAll()
+        .map { rows -> rows.distinctBy { it.videoKey } }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            emptyList(),
+        )
 
     val queue: StateFlow<List<QueueEntity>> = database.queueDao().observeAll().stateIn(
         viewModelScope,
@@ -217,12 +221,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private var previewJob: Job? = null
     private var endedHandled = false
 
-    private val ui get() = resolveUiStrings(settings.value.language)
+    private var cachedUiLanguage: AppLanguage? = null
+    private var cachedUiStrings: UiStrings? = null
+
+    private val ui: UiStrings
+        get() {
+            val language = settings.value.language
+            val cached = cachedUiStrings
+            if (cached != null && cachedUiLanguage == language) return cached
+            val created = resolveUiStrings(getApplication(), language)
+            cachedUiLanguage = language
+            cachedUiStrings = created
+            return created
+        }
 
     val exoPlayer: ExoPlayer?
         get() = playback.currentPlayer
 
     init {
+        viewModelScope.launch {
+            runCatching { database.historyDao().deleteDuplicates() }
+        }
         viewModelScope.launch {
             playback.snapshot.collect { snapshot ->
                 _player.update { state ->
@@ -497,7 +516,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         )
                     }
                 }
-            database.historyDao().upsert(video.toHistoryEntity())
+            recordHistory(video)
         }
     }
 
@@ -850,8 +869,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val video = state.video ?: return
         val position = state.positionMs
         viewModelScope.launch {
-            database.historyDao().upsert(video.toHistoryEntity(positionMs = position))
+            recordHistory(video, position)
         }
+    }
+
+    /** 同一视频只保留一条历史；重复观看只更新进度，不改变首次观看时间。 */
+    private suspend fun recordHistory(video: Video, positionMs: Long = 0L) {
+        val dao = database.historyDao()
+        val existing = dao.findByKey(video.videoKey)
+        val entry = video.toHistoryEntity(positionMs = positionMs)
+        dao.upsert(if (existing == null) entry else entry.copy(watchedAt = existing.watchedAt))
     }
 
     private fun notifyMessage(message: String) {

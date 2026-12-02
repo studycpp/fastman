@@ -1,6 +1,7 @@
 package xuganquan.app.fastman.ui.i18n
 
 import androidx.compose.runtime.staticCompositionLocalOf
-import xuganquan.app.fastman.data.prefs.AppLanguage
 
-val LocalStrings = staticCompositionLocalOf { resolveUiStrings(AppLanguage.CHINESE) }
+val LocalStrings = staticCompositionLocalOf<UiStrings> {
+    error("LocalStrings 未注入，请在 MainActivity 中提供")
+}

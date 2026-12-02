@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import xuganquan.app.fastman.ui.AppViewModel
@@ -28,8 +29,9 @@ class MainActivity : ComponentActivity() {
             val vm: AppViewModel = viewModel()
             val settings by vm.settings.collectAsStateWithLifecycle()
             val player by vm.player.collectAsStateWithLifecycle()
-            val strings = remember(settings.language) {
-                resolveUiStrings(settings.language)
+            val context = LocalContext.current
+            val strings = remember(context, settings.language) {
+                resolveUiStrings(context, settings.language)
             }
 
             FastmanTheme(

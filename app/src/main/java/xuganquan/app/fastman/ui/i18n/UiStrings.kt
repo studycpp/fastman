@@ -1,363 +1,145 @@
 package xuganquan.app.fastman.ui.i18n
 
+import android.content.Context
+import android.content.res.Configuration
+import androidx.annotation.StringRes
+import xuganquan.app.fastman.R
 import xuganquan.app.fastman.data.prefs.AppLanguage
 import java.util.Locale
 
-/** 应用内置文案，支持即时切换中英文。 */
-data class UiStrings(
-    val appName: String,
-    val searchHint: String,
-    val search: String,
-    val settings: String,
-    val home: String,
-    val subscriptions: String,
-    val queue: String,
-    val favorites: String,
-    val history: String,
-    val selectSite: String,
-    val addSubscription: String,
-    val addSubscriptionDesc: String,
-    val channelHint: String,
-    val add: String,
-    val cancel: String,
-    val delete: String,
-    val clear: String,
-    val export: String,
-    val import: String,
-    val refresh: String,
-    val retry: String,
-    val loading: String,
-    val emptyHome: String,
-    val emptyChannel: String,
-    val emptySubscriptions: String,
-    val emptyQueue: String,
-    val emptyFavorites: String,
-    val emptyHistory: String,
-    val goSubscribe: String,
-    val addToQueue: String,
-    val addedToQueue: String,
-    val alreadyInQueue: String,
-    val favorite: String,
-    val unfavorite: String,
-    val play: String,
-    val playingNow: String,
-    val upcoming: String,
-    val stop: String,
-    val next: String,
-    val back: String,
-    val fullscreen: String,
-    val exitFullscreen: String,
-    val openInBrowser: String,
-    val videoError: String,
-    val streamLoading: String,
-    val searchResults: String,
-    val clearSearch: String,
-    val noSearchResults: String,
-    val searchFailed: String,
-    val channelCount: String,
-    val deleteSubscription: String,
-    val clearFavorites: String,
-    val clearHistory: String,
-    val clearQueue: String,
-    val confirm: String,
-    val exportSuccess: String,
-    val importSuccess: String,
-    val exportFailed: String,
-    val importFailed: String,
-    val settingsAudioVideo: String,
-    val maxQuality: String,
-    val defaultFormat: String,
-    val seekStep: String,
-    val preview: String,
-    val previewDesc: String,
-    val appearance: String,
-    val theme: String,
-    val themeSystem: String,
-    val themeLight: String,
-    val themeDark: String,
-    val dynamicColor: String,
-    val language: String,
-    val languageSystem: String,
-    val languageChinese: String,
-    val languageEnglish: String,
-    val data: String,
-    val exportSettings: String,
-    val importSettings: String,
-    val about: String,
-    val aboutDesc: String,
-    val version: String,
-    val update: String,
-    val checkUpdate: String,
-    val autoCheckUpdate: String,
-    val upToDate: String,
-    val checking: String,
-    val updateAvailable: String,
-    val downloadAndInstall: String,
-    val downloading: String,
-    val downloadFailed: String,
-    val installFailed: String,
-    val seconds: String,
-    val unknownTime: String,
-    val justNow: String,
-    val minutesAgo: String,
-    val hoursAgo: String,
-    val daysAgo: String,
-    val monthsAgo: String,
-    val deleteConfirm: String,
-    val clearConfirm: String,
-    val anonymousNote: String,
-    val resolving: String,
-    val subscriptionExists: String,
-    val subscriptionAdded: String,
-    val unsubscribed: String,
-    val subscribe: String,
-    val unsubscribe: String,
-    val queueEmptyHint: String,
-    val confirmAction: String,
-    val formatAuto: String,
-    val formatHls: String,
-    val formatMp4: String,
-    val qualityUnlimited: String,
-) {
-    fun searchHintFor(site: String): String = searchHint.format(site)
-    fun searchResultsFor(query: String): String = searchResults.format(query)
-    fun channelCountFor(count: Int): String = channelCount.format(count)
+/** 应用文案，全部来自 Android 字符串资源，随语言设置即时切换。 */
+class UiStrings(private val context: Context) {
+
+    private fun text(@StringRes id: Int): String = context.getString(id)
+
+    val appName: String get() = text(R.string.app_name)
+    val searchHint: String get() = text(R.string.search_hint)
+    val search: String get() = text(R.string.search)
+    val settings: String get() = text(R.string.settings)
+    val home: String get() = text(R.string.home)
+    val subscriptions: String get() = text(R.string.subscriptions)
+    val queue: String get() = text(R.string.queue)
+    val favorites: String get() = text(R.string.favorites)
+    val history: String get() = text(R.string.history)
+    val selectSite: String get() = text(R.string.select_site)
+    val addSubscription: String get() = text(R.string.add_subscription)
+    val addSubscriptionDesc: String get() = text(R.string.add_subscription_desc)
+    val channelHint: String get() = text(R.string.channel_hint)
+    val add: String get() = text(R.string.add)
+    val cancel: String get() = text(R.string.cancel)
+    val delete: String get() = text(R.string.delete)
+    val clear: String get() = text(R.string.clear)
+    val export: String get() = text(R.string.export)
+    val import: String get() = text(R.string.import_action)
+    val refresh: String get() = text(R.string.refresh)
+    val retry: String get() = text(R.string.retry)
+    val loading: String get() = text(R.string.loading)
+    val emptyHome: String get() = text(R.string.empty_home)
+    val emptyChannel: String get() = text(R.string.empty_channel)
+    val emptySubscriptions: String get() = text(R.string.empty_subscriptions)
+    val emptyQueue: String get() = text(R.string.empty_queue)
+    val emptyFavorites: String get() = text(R.string.empty_favorites)
+    val emptyHistory: String get() = text(R.string.empty_history)
+    val goSubscribe: String get() = text(R.string.go_subscribe)
+    val addToQueue: String get() = text(R.string.add_to_queue)
+    val addedToQueue: String get() = text(R.string.added_to_queue)
+    val alreadyInQueue: String get() = text(R.string.already_in_queue)
+    val favorite: String get() = text(R.string.favorite)
+    val unfavorite: String get() = text(R.string.unfavorite)
+    val play: String get() = text(R.string.play)
+    val playingNow: String get() = text(R.string.playing_now)
+    val upcoming: String get() = text(R.string.upcoming)
+    val stop: String get() = text(R.string.stop)
+    val next: String get() = text(R.string.next)
+    val back: String get() = text(R.string.back)
+    val fullscreen: String get() = text(R.string.fullscreen)
+    val exitFullscreen: String get() = text(R.string.exit_fullscreen)
+    val openInBrowser: String get() = text(R.string.open_in_browser)
+    val videoError: String get() = text(R.string.video_error)
+    val streamLoading: String get() = text(R.string.stream_loading)
+    val searchResults: String get() = text(R.string.search_results)
+    val clearSearch: String get() = text(R.string.clear_search)
+    val noSearchResults: String get() = text(R.string.no_search_results)
+    val searchFailed: String get() = text(R.string.search_failed)
+    val channelCount: String get() = text(R.string.channel_count)
+    val deleteSubscription: String get() = text(R.string.delete_subscription)
+    val clearFavorites: String get() = text(R.string.clear_favorites)
+    val clearHistory: String get() = text(R.string.clear_history)
+    val clearQueue: String get() = text(R.string.clear_queue)
+    val confirm: String get() = text(R.string.confirm)
+    val exportSuccess: String get() = text(R.string.export_success)
+    val importSuccess: String get() = text(R.string.import_success)
+    val exportFailed: String get() = text(R.string.export_failed)
+    val importFailed: String get() = text(R.string.import_failed)
+    val settingsAudioVideo: String get() = text(R.string.settings_audio_video)
+    val maxQuality: String get() = text(R.string.max_quality)
+    val defaultFormat: String get() = text(R.string.default_format)
+    val seekStep: String get() = text(R.string.seek_step)
+    val preview: String get() = text(R.string.preview)
+    val previewDesc: String get() = text(R.string.preview_desc)
+    val appearance: String get() = text(R.string.appearance)
+    val theme: String get() = text(R.string.theme)
+    val themeSystem: String get() = text(R.string.theme_system)
+    val themeLight: String get() = text(R.string.theme_light)
+    val themeDark: String get() = text(R.string.theme_dark)
+    val dynamicColor: String get() = text(R.string.dynamic_color)
+    val language: String get() = text(R.string.language)
+    val languageSystem: String get() = text(R.string.language_system)
+    val languageChinese: String get() = text(R.string.language_chinese)
+    val languageEnglish: String get() = text(R.string.language_english)
+    val data: String get() = text(R.string.data)
+    val exportSettings: String get() = text(R.string.export_settings)
+    val importSettings: String get() = text(R.string.import_settings)
+    val about: String get() = text(R.string.about)
+    val aboutDesc: String get() = text(R.string.about_desc)
+    val version: String get() = text(R.string.version)
+    val update: String get() = text(R.string.update)
+    val checkUpdate: String get() = text(R.string.check_update)
+    val autoCheckUpdate: String get() = text(R.string.auto_check_update)
+    val upToDate: String get() = text(R.string.up_to_date)
+    val checking: String get() = text(R.string.checking)
+    val updateAvailable: String get() = text(R.string.update_available)
+    val downloadAndInstall: String get() = text(R.string.download_and_install)
+    val downloading: String get() = text(R.string.downloading)
+    val downloadFailed: String get() = text(R.string.download_failed)
+    val installFailed: String get() = text(R.string.install_failed)
+    val seconds: String get() = text(R.string.seconds)
+    val unknownTime: String get() = text(R.string.unknown_time)
+    val justNow: String get() = text(R.string.just_now)
+    val minutesAgo: String get() = text(R.string.minutes_ago)
+    val hoursAgo: String get() = text(R.string.hours_ago)
+    val daysAgo: String get() = text(R.string.days_ago)
+    val monthsAgo: String get() = text(R.string.months_ago)
+    val deleteConfirm: String get() = text(R.string.delete_confirm)
+    val clearConfirm: String get() = text(R.string.clear_confirm)
+    val anonymousNote: String get() = text(R.string.anonymous_note)
+    val resolving: String get() = text(R.string.resolving)
+    val subscriptionExists: String get() = text(R.string.subscription_exists)
+    val subscriptionAdded: String get() = text(R.string.subscription_added)
+    val unsubscribed: String get() = text(R.string.unsubscribed)
+    val subscribe: String get() = text(R.string.subscribe)
+    val unsubscribe: String get() = text(R.string.unsubscribe)
+    val queueEmptyHint: String get() = text(R.string.queue_empty_hint)
+    val confirmAction: String get() = text(R.string.confirm_action)
+    val formatAuto: String get() = text(R.string.format_auto)
+    val formatHls: String get() = text(R.string.format_hls)
+    val formatMp4: String get() = text(R.string.format_mp4)
+    val qualityUnlimited: String get() = text(R.string.quality_unlimited)
+
+    fun searchHintFor(site: String): String = context.getString(R.string.search_hint, site)
+    fun searchResultsFor(query: String): String = context.getString(R.string.search_results, query)
+    fun channelCountFor(count: Int): String = context.getString(R.string.channel_count, count)
 }
 
-private val zh = UiStrings(
-    appName = "Fastman",
-    searchHint = "在 %s 搜索视频",
-    search = "搜索",
-    settings = "设置",
-    home = "首页",
-    subscriptions = "订阅",
-    queue = "队列",
-    favorites = "收藏",
-    history = "历史",
-    selectSite = "选择网站",
-    addSubscription = "添加订阅",
-    addSubscriptionDesc = "输入频道地址、@handle 或频道 ID，应用会匿名解析该频道。",
-    channelHint = "频道地址 / @handle / UID",
-    add = "添加",
-    cancel = "取消",
-    delete = "删除",
-    clear = "清空",
-    export = "导出",
-    import = "导入",
-    refresh = "刷新",
-    retry = "重试",
-    loading = "加载中…",
-    emptyHome = "还没有订阅频道的新视频",
-    emptyChannel = "该频道暂时没有公开视频",
-    emptySubscriptions = "还没有订阅任何频道",
-    emptyQueue = "队列是空的",
-    emptyFavorites = "还没有收藏视频",
-    emptyHistory = "还没有播放历史",
-    goSubscribe = "去订阅",
-    addToQueue = "加入队列",
-    addedToQueue = "已加入队列",
-    alreadyInQueue = "该视频已经在队列中",
-    favorite = "收藏",
-    unfavorite = "取消收藏",
-    play = "播放",
-    playingNow = "正在播放",
-    upcoming = "即将播放",
-    stop = "停止",
-    next = "下一个",
-    back = "返回",
-    fullscreen = "全屏",
-    exitFullscreen = "退出全屏",
-    openInBrowser = "在浏览器中打开",
-    videoError = "播放失败",
-    streamLoading = "正在解析播放地址…",
-    searchResults = "“%s”的搜索结果",
-    clearSearch = "清除搜索",
-    noSearchResults = "没有找到相关视频",
-    searchFailed = "搜索失败",
-    channelCount = "%d 个频道",
-    deleteSubscription = "删除订阅",
-    clearFavorites = "清空收藏",
-    clearHistory = "清空历史",
-    clearQueue = "清空队列",
-    confirm = "确定",
-    exportSuccess = "导出成功",
-    importSuccess = "导入完成，新增 %d 条记录",
-    exportFailed = "导出失败：%s",
-    importFailed = "导入失败：%s",
-    settingsAudioVideo = "音视频",
-    maxQuality = "最大画质 / 码率",
-    defaultFormat = "默认格式",
-    seekStep = "快进步长",
-    preview = "首页静音预览",
-    previewDesc = "在首页自动静音预览首个视频，会消耗额外流量",
-    appearance = "外观",
-    theme = "主题",
-    themeSystem = "跟随系统",
-    themeLight = "浅色",
-    themeDark = "深色",
-    dynamicColor = "动态取色",
-    language = "语言",
-    languageSystem = "跟随系统",
-    languageChinese = "简体中文",
-    languageEnglish = "English",
-    data = "数据",
-    exportSettings = "导出设置",
-    importSettings = "导入设置",
-    about = "关于",
-    aboutDesc = "Fastman 是一个匿名视频客户端：不登录、不追踪，订阅与播放数据只保存在本机。",
-    version = "版本",
-    update = "更新",
-    checkUpdate = "检查更新",
-    autoCheckUpdate = "启动时自动检查",
-    upToDate = "已经是最新版本",
-    checking = "正在检查更新…",
-    updateAvailable = "发现新版本 %s",
-    downloadAndInstall = "下载并安装",
-    downloading = "正在下载更新…",
-    downloadFailed = "下载失败",
-    installFailed = "安装失败：%s",
-    seconds = "%d 秒",
-    unknownTime = "时间未知",
-    justNow = "刚刚",
-    minutesAgo = "%d 分钟前",
-    hoursAgo = "%d 小时前",
-    daysAgo = "%d 天前",
-    monthsAgo = "%d 个月前",
-    deleteConfirm = "确定删除“%s”吗？",
-    clearConfirm = "确定要清空吗？此操作不可撤销。",
-    anonymousNote = "所有请求均为匿名访问，不保存账号凭据。",
-    resolving = "正在解析频道…",
-    subscriptionExists = "该频道已在订阅列表中",
-    subscriptionAdded = "订阅成功",
-    unsubscribed = "已取消订阅",
-    subscribe = "订阅频道",
-    unsubscribe = "取消订阅频道",
-    queueEmptyHint = "点击视频卡片上的队列按钮即可加入",
-    confirmAction = "确定",
-    formatAuto = "自动",
-    formatHls = "HLS",
-    formatMp4 = "MP4",
-    qualityUnlimited = "不限制",
-)
+/** 按语言设置构建文案对象；系统语言时直接使用系统资源。 */
+fun resolveUiStrings(context: Context, language: AppLanguage): UiStrings {
+    val locale = when (language) {
+        AppLanguage.CHINESE -> Locale.SIMPLIFIED_CHINESE
+        AppLanguage.ENGLISH -> Locale.ENGLISH
+        AppLanguage.SYSTEM -> null
+    } ?: return UiStrings(context)
 
-private val en = UiStrings(
-    appName = "Fastman",
-    searchHint = "Search videos on %s",
-    search = "Search",
-    settings = "Settings",
-    home = "Home",
-    subscriptions = "Subscriptions",
-    queue = "Queue",
-    favorites = "Favorites",
-    history = "History",
-    selectSite = "Choose site",
-    addSubscription = "Add subscription",
-    addSubscriptionDesc = "Enter a channel URL, @handle or channel ID. Fastman resolves it anonymously.",
-    channelHint = "Channel URL / @handle / UID",
-    add = "Add",
-    cancel = "Cancel",
-    delete = "Delete",
-    clear = "Clear",
-    export = "Export",
-    import = "Import",
-    refresh = "Refresh",
-    retry = "Retry",
-    loading = "Loading…",
-    emptyHome = "No new videos from your subscriptions",
-    emptyChannel = "No public videos in this channel yet",
-    emptySubscriptions = "No subscriptions yet",
-    emptyQueue = "The queue is empty",
-    emptyFavorites = "No favorite videos yet",
-    emptyHistory = "No playback history yet",
-    goSubscribe = "Subscribe",
-    addToQueue = "Add to queue",
-    addedToQueue = "Added to queue",
-    alreadyInQueue = "This video is already in the queue",
-    favorite = "Favorite",
-    unfavorite = "Remove favorite",
-    play = "Play",
-    playingNow = "Now playing",
-    upcoming = "Up next",
-    stop = "Stop",
-    next = "Next",
-    back = "Back",
-    fullscreen = "Fullscreen",
-    exitFullscreen = "Exit fullscreen",
-    openInBrowser = "Open in browser",
-    videoError = "Playback failed",
-    streamLoading = "Resolving stream…",
-    searchResults = "Results for “%s”",
-    clearSearch = "Clear search",
-    noSearchResults = "No videos found",
-    searchFailed = "Search failed",
-    channelCount = "%d channels",
-    deleteSubscription = "Delete subscription",
-    clearFavorites = "Clear favorites",
-    clearHistory = "Clear history",
-    clearQueue = "Clear queue",
-    confirm = "OK",
-    exportSuccess = "Exported",
-    importSuccess = "Imported %d new records",
-    exportFailed = "Export failed: %s",
-    importFailed = "Import failed: %s",
-    settingsAudioVideo = "Audio & video",
-    maxQuality = "Max quality / bitrate",
-    defaultFormat = "Default format",
-    seekStep = "Seek step",
-    preview = "Muted preview on Home",
-    previewDesc = "Preview the first video silently. Uses extra data.",
-    appearance = "Appearance",
-    theme = "Theme",
-    themeSystem = "System",
-    themeLight = "Light",
-    themeDark = "Dark",
-    dynamicColor = "Dynamic color",
-    language = "Language",
-    languageSystem = "System",
-    languageChinese = "简体中文",
-    languageEnglish = "English",
-    data = "Data",
-    exportSettings = "Export settings",
-    importSettings = "Import settings",
-    about = "About",
-    aboutDesc = "Fastman is an anonymous video client. No accounts, no tracking. Subscriptions and playback data stay on this device.",
-    version = "Version",
-    update = "Update",
-    checkUpdate = "Check for updates",
-    autoCheckUpdate = "Check automatically on launch",
-    upToDate = "You are up to date",
-    checking = "Checking for updates…",
-    updateAvailable = "New version %s available",
-    downloadAndInstall = "Download & install",
-    downloading = "Downloading update…",
-    downloadFailed = "Download failed",
-    installFailed = "Install failed: %s",
-    seconds = "%d s",
-    unknownTime = "Unknown time",
-    justNow = "Just now",
-    minutesAgo = "%d min ago",
-    hoursAgo = "%d h ago",
-    daysAgo = "%d d ago",
-    monthsAgo = "%d mo ago",
-    deleteConfirm = "Delete “%s”?",
-    clearConfirm = "Clear everything? This cannot be undone.",
-    anonymousNote = "All requests are anonymous. No account credentials are stored.",
-    resolving = "Resolving channel…",
-    subscriptionExists = "This channel is already subscribed",
-    subscriptionAdded = "Subscribed",
-    unsubscribed = "Unsubscribed",
-    subscribe = "Subscribe to channel",
-    unsubscribe = "Unsubscribe from channel",
-    queueEmptyHint = "Tap the queue button on a video card to add it",
-    confirmAction = "Confirm",
-    formatAuto = "Auto",
-    formatHls = "HLS",
-    formatMp4 = "MP4",
-    qualityUnlimited = "Unlimited",
-)
-
-fun resolveUiStrings(language: AppLanguage): UiStrings = when (language) {
-    AppLanguage.CHINESE -> zh
-    AppLanguage.ENGLISH -> en
-    AppLanguage.SYSTEM -> if (Locale.getDefault().language.startsWith("zh")) zh else en
+    val configuration = Configuration(context.resources.configuration)
+    configuration.setLocale(locale)
+    return UiStrings(context.createConfigurationContext(configuration))
 }

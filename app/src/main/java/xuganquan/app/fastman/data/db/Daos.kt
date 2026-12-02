@@ -107,6 +107,13 @@ interface HistoryDao {
     @Upsert
     suspend fun upsert(item: HistoryEntity)
 
+    @Query("SELECT * FROM history WHERE videoKey = :videoKey LIMIT 1")
+    suspend fun findByKey(videoKey: String): HistoryEntity?
+
+    /** 清理历史中的重复记录（按 videoKey 只保留最新一条）。 */
+    @Query("DELETE FROM history WHERE rowid NOT IN (SELECT MAX(rowid) FROM history GROUP BY videoKey)")
+    suspend fun deleteDuplicates()
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAllIgnore(items: List<HistoryEntity>): List<Long>
 

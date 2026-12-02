@@ -7,7 +7,7 @@ enum class SiteKind(
     val logo: String,
     val homeUrl: String,
 ) {
-    YOUTUBE("youtube", "YouTube", "youtube", "https://m.youtube.com"),
+    YOUTUBE("youtube", "YouTube", "youtube", "https://www.youtube.com"),
     ;
 
     companion object {
