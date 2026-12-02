@@ -8,6 +8,7 @@ import xuganquan.app.fastman.data.db.FastmanDatabase
 import xuganquan.app.fastman.data.db.FavoriteEntity
 import xuganquan.app.fastman.data.db.HistoryEntity
 import xuganquan.app.fastman.data.db.SubscriptionEntity
+import xuganquan.app.fastman.data.model.SiteKind
 import xuganquan.app.fastman.data.prefs.AppSettings
 import xuganquan.app.fastman.data.prefs.SettingsRepository
 
@@ -81,6 +82,9 @@ class BackupManager(
         val text = context.contentResolver.openInputStream(uri)?.use { stream ->
             stream.reader(Charsets.UTF_8).readText()
         } ?: error("无法读取所选文件")
+        if (kind == BackupKind.SUBSCRIPTIONS && !text.trimStart().startsWith("{")) {
+            return@runCatching importYouTubeCsv(text)
+        }
         val root = JSONObject(text)
         var count = 0
 
@@ -137,6 +141,57 @@ class BackupManager(
             }
         }
         count
+    }
+
+    /**
+     * 解析 YouTube 订阅导出 CSV：频道ID,频道网址,频道标题。
+     * 首行标题行以及无法识别的行会自动跳过。
+     */
+    private suspend fun importYouTubeCsv(text: String): Int {
+        val items = mutableListOf<SubscriptionEntity>()
+        text.removePrefix("\uFEFF").lineSequence().forEach { rawLine ->
+            val line = rawLine.trim()
+            if (line.isEmpty()) return@forEach
+            val fields = splitCsvLine(line)
+            val channelId = fields.getOrNull(0)?.trim().orEmpty()
+            if (!channelId.startsWith("UC")) return@forEach
+            val title = fields.getOrNull(2)?.trim().orEmpty().ifBlank { channelId }
+            items += SubscriptionEntity(
+                siteId = SiteKind.YOUTUBE.id,
+                channelKey = channelId,
+                name = title,
+            )
+        }
+        if (items.isEmpty()) error("没有解析到 YouTube 订阅")
+        return database.subscriptionDao().importMerge(items)
+    }
+
+    /** 处理带引号与双引号转义的 CSV 行。 */
+    private fun splitCsvLine(line: String): List<String> {
+        val fields = mutableListOf<String>()
+        val current = StringBuilder()
+        var inQuotes = false
+        var index = 0
+        while (index < line.length) {
+            val char = line[index]
+            when {
+                inQuotes && char == '"' && index + 1 < line.length && line[index + 1] == '"' -> {
+                    current.append('"')
+                    index++
+                }
+
+                char == '"' -> inQuotes = !inQuotes
+                char == ',' && !inQuotes -> {
+                    fields += current.toString()
+                    current.clear()
+                }
+
+                else -> current.append(char)
+            }
+            index++
+        }
+        fields += current.toString()
+        return fields
     }
 
     private fun SubscriptionEntity.toJson(): JSONObject = JSONObject().apply {

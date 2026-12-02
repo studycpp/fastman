@@ -1,6 +1,7 @@
 package xuganquan.app.fastman.ui.library
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -98,6 +99,7 @@ fun SubscriptionsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .clickable { vm.openChannel(item.channelKey, item.name) }
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

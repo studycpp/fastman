@@ -22,7 +22,5 @@ interface SiteApi {
     suspend fun resolveStream(video: Video, maxQuality: Int, format: StreamFormat): StreamInfo?
 }
 
-internal const val PUBLIC_INSTANCE_TIMEOUT = 9L
-
 internal fun qualityOf(label: String): Int =
     Regex("(\\d{3,4})").find(label)?.groupValues?.get(1)?.toIntOrNull() ?: 0

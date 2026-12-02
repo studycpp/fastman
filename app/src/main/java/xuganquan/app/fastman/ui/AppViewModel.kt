@@ -1,7 +1,6 @@
 package xuganquan.app.fastman.ui
 
 import android.app.Application
-import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -60,6 +59,20 @@ data class HomeUiState(
     val feeds: List<ChannelFeed> = emptyList(),
     val error: String? = null,
 )
+
+/** 从订阅页进入的单频道视频列表，最多展示 50 条并分页懒加载。 */
+data class ChannelViewState(
+    val active: Boolean = false,
+    val channelKey: String = "",
+    val channelName: String = "",
+    val loading: Boolean = false,
+    val videos: List<Video> = emptyList(),
+    val visibleCount: Int = 0,
+    val error: String? = null,
+) {
+    val visibleVideos: List<Video> get() = videos.take(visibleCount)
+    val hasMore: Boolean get() = visibleCount < videos.size
+}
 
 data class SearchUiState(
     val query: String = "",
@@ -178,6 +191,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val _home = MutableStateFlow(HomeUiState())
     val home: StateFlow<HomeUiState> = _home.asStateFlow()
 
+    private val _channelView = MutableStateFlow(ChannelViewState())
+    val channelView: StateFlow<ChannelViewState> = _channelView.asStateFlow()
+
     private val _player = MutableStateFlow(PlayerUiState())
     val player: StateFlow<PlayerUiState> = _player.asStateFlow()
 
@@ -197,6 +213,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
     private var homeJob: Job? = null
+    private var channelJob: Job? = null
     private var previewJob: Job? = null
     private var endedHandled = false
 
@@ -265,7 +282,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     return@collect
                 }
                 if (info != null) {
-                    updateManager.install(info.versionName).onFailure { error ->
+                    updateManager.install(info.apkFileName).onFailure { error ->
                         notifyMessage(ui.installFailed.format(error.message.orEmpty()))
                     }
                 }
@@ -282,12 +299,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectTab(value: MainTab) {
         _showSettings.value = false
+        closeChannelView()
         _tab.value = value
         if (value == MainTab.HOME) ensureHomeLoaded()
     }
 
     fun selectSite(siteId: String) {
         if (settings.value.selectedSiteId == siteId) return
+        closeChannelView()
         _search.value = SearchUiState()
         _searchInput.value = ""
         viewModelScope.launch {
@@ -360,6 +379,55 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // ---------------- 单频道浏览 ----------------
+
+    /** 打开指定频道：切到首页并列出该频道视频（最多 50 条，分页懒加载）。 */
+    fun openChannel(channelKey: String, channelName: String) {
+        if (channelKey.isBlank()) return
+        val siteId = selectedSite.value?.id ?: SiteKind.YOUTUBE.id
+        _showSettings.value = false
+        _tab.value = MainTab.HOME
+        _search.value = SearchUiState()
+        _searchInput.value = ""
+        stopPreview()
+        channelJob?.cancel()
+        _channelView.value = ChannelViewState(
+            active = true,
+            channelKey = channelKey,
+            channelName = channelName,
+            loading = true,
+        )
+        channelJob = viewModelScope.launch {
+            val feed = repository.fetchChannel(siteId, channelKey)
+            val videos = feed.videos.take(CHANNEL_MAX_VIDEOS)
+            _channelView.value = ChannelViewState(
+                active = true,
+                channelKey = channelKey,
+                channelName = feed.channelName.ifBlank { channelName },
+                loading = false,
+                videos = videos,
+                visibleCount = minOf(CHANNEL_PAGE_SIZE, videos.size),
+                error = if (videos.isEmpty()) feed.error ?: ui.emptyChannel else null,
+            )
+        }
+    }
+
+    fun loadMoreChannelVideos() {
+        val state = _channelView.value
+        if (!state.active || !state.hasMore) return
+        _channelView.value = state.copy(
+            visibleCount = minOf(state.visibleCount + CHANNEL_PAGE_SIZE, state.videos.size),
+        )
+    }
+
+    fun closeChannelView() {
+        channelJob?.cancel()
+        channelJob = null
+        if (_channelView.value.active) {
+            _channelView.value = ChannelViewState()
+        }
+    }
+
     // ---------------- 搜索 ----------------
 
     fun updateSearchInput(value: String) {
@@ -391,7 +459,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     // ---------------- 播放 ----------------
 
     fun playNow(video: Video) {
-        if (openBilibiliPage(video)) return
         viewModelScope.launch {
             stopPreview()
             val minIndex = database.queueDao().minSortIndex() ?: 0
@@ -401,22 +468,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun playQueueItem(item: QueueEntity) {
-        val video = item.toVideo()
-        if (openBilibiliPage(video)) return
         updateHistoryPosition()
-        startPlayback(video, item.id)
-    }
-
-    private fun openBilibiliPage(video: Video): Boolean {
-        if (video.siteId != SiteKind.BILIBILI.id) return false
-        stopPreview()
-        val url = video.pageUrl.ifBlank { "https://www.bilibili.com/video/${video.videoId}" }
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        runCatching { getApplication<Application>().startActivity(intent) }
-            .onFailure { notifyMessage(it.message ?: ui.videoError) }
-        return true
+        startPlayback(item.toVideo(), item.id)
     }
 
     private fun startPlayback(video: Video, queueId: Long?) {
@@ -608,6 +661,31 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** 在搜索结果中订阅或取消订阅视频所属频道。 */
+    fun toggleChannelSubscription(video: Video) {
+        val channelKey = video.channelKey
+        if (channelKey.isBlank()) return
+        viewModelScope.launch {
+            val exists = database.subscriptionDao()
+                .getBySite(video.siteId)
+                .any { it.channelKey == channelKey }
+            if (exists) {
+                database.subscriptionDao().delete(video.siteId, channelKey)
+                notifyMessage(ui.unsubscribed)
+            } else {
+                database.subscriptionDao().insertIgnore(
+                    SubscriptionEntity(
+                        siteId = video.siteId,
+                        channelKey = channelKey,
+                        name = video.channelName.ifBlank { channelKey },
+                    ),
+                )
+                notifyMessage(ui.subscriptionAdded)
+                refreshHome(force = true)
+            }
+        }
+    }
+
     // ---------------- 收藏与历史 ----------------
 
     fun removeFavorite(item: FavoriteEntity) {
@@ -672,8 +750,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (_update.value.checking) return
         _update.update { it.copy(checking = true) }
         viewModelScope.launch {
-            val config = settingsRepo.current()
-            updateManager.check(config.updateUrl)
+            updateManager.check()
                 .onSuccess { info ->
                     val newer = info.versionCode > BuildConfig.VERSION_CODE
                     _update.update {
@@ -783,9 +860,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         homeJob?.cancel()
+        channelJob?.cancel()
         previewJob?.cancel()
         releasePreview()
         playback.release()
         super.onCleared()
     }
 }
+
+private const val CHANNEL_PAGE_SIZE = 20
+private const val CHANNEL_MAX_VIDEOS = 50

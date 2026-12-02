@@ -41,7 +41,6 @@ data class AppSettings(
     val seekStepSeconds: Int = 10,
     val language: AppLanguage = AppLanguage.SYSTEM,
     val autoCheckUpdate: Boolean = true,
-    val updateUrl: String = DEFAULT_UPDATE_URL,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("selectedSiteId", selectedSiteId)
@@ -53,13 +52,9 @@ data class AppSettings(
         put("seekStepSeconds", seekStepSeconds)
         put("language", language.code)
         put("autoCheckUpdate", autoCheckUpdate)
-        put("updateUrl", updateUrl)
     }
 
     companion object {
-        const val DEFAULT_UPDATE_URL =
-            "https://raw.githubusercontent.com/xuganquan/fastman/main/update.json"
-
         fun fromJson(json: JSONObject, fallback: AppSettings = AppSettings()): AppSettings = AppSettings(
             selectedSiteId = json.optString("selectedSiteId", fallback.selectedSiteId),
             themeMode = runCatching {
@@ -74,8 +69,6 @@ data class AppSettings(
             seekStepSeconds = json.optInt("seekStepSeconds", fallback.seekStepSeconds),
             language = AppLanguage.fromCode(json.optString("language", fallback.language.code)),
             autoCheckUpdate = json.optBoolean("autoCheckUpdate", fallback.autoCheckUpdate),
-            updateUrl = json.optString("updateUrl", fallback.updateUrl)
-                .ifBlank { fallback.updateUrl },
         )
     }
 }
@@ -97,7 +90,6 @@ class SettingsRepository(private val context: Context) {
         val seekStep = intPreferencesKey("seek_step")
         val language = stringPreferencesKey("language")
         val autoUpdate = booleanPreferencesKey("auto_update")
-        val updateUrl = stringPreferencesKey("update_url")
     }
 
     val settings: Flow<AppSettings> = context.settingsDataStore.data
@@ -120,7 +112,6 @@ class SettingsRepository(private val context: Context) {
                 seekStepSeconds = prefs[Keys.seekStep] ?: defaults.seekStepSeconds,
                 language = AppLanguage.fromCode(prefs[Keys.language]),
                 autoCheckUpdate = prefs[Keys.autoUpdate] ?: defaults.autoCheckUpdate,
-                updateUrl = prefs[Keys.updateUrl] ?: defaults.updateUrl,
             )
         }
 
@@ -137,7 +128,6 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.seekStep] = settings.seekStepSeconds
             prefs[Keys.language] = settings.language.code
             prefs[Keys.autoUpdate] = settings.autoCheckUpdate
-            prefs[Keys.updateUrl] = settings.updateUrl
         }
     }
 

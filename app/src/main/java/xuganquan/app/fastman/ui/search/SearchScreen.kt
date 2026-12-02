@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import xuganquan.app.fastman.data.db.FavoriteEntity
 import xuganquan.app.fastman.data.db.SiteEntity
+import xuganquan.app.fastman.data.db.SubscriptionEntity
 import xuganquan.app.fastman.ui.AppViewModel
 import xuganquan.app.fastman.ui.SearchUiState
 import xuganquan.app.fastman.ui.common.EmptyState
@@ -38,9 +39,11 @@ fun SearchScreen(
     state: SearchUiState,
     selectedSite: SiteEntity?,
     favorites: List<FavoriteEntity>,
+    subscriptions: List<SubscriptionEntity>,
 ) {
     val strings = LocalStrings.current
     val favoriteKeys = favorites.map { it.videoKey }.toSet()
+    val subscribedKeys = subscriptions.map { it.channelKey }.toSet()
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -103,6 +106,7 @@ fun SearchScreen(
             else -> {
                 LazyColumn(Modifier.fillMaxSize()) {
                     items(state.videos, key = { it.videoKey }) { video ->
+                        val channelKey = video.channelKey
                         VideoRow(
                             video = video,
                             strings = strings,
@@ -111,6 +115,16 @@ fun SearchScreen(
                             onToggleFavorite = { vm.toggleFavorite(video) },
                             onAddToQueue = { vm.addToQueue(video) },
                             siteLogo = selectedSite?.logo,
+                            channelSubscribed = if (channelKey.isBlank()) {
+                                null
+                            } else {
+                                channelKey in subscribedKeys
+                            },
+                            onToggleChannelSubscription = if (channelKey.isBlank()) {
+                                null
+                            } else {
+                                ({ vm.toggleChannelSubscription(video) })
+                            },
                         )
                     }
                     item { Spacer(Modifier.height(88.dp)) }

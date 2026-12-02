@@ -70,6 +70,7 @@ import xuganquan.app.fastman.data.db.SiteEntity
 import xuganquan.app.fastman.ui.common.SiteLogo
 import xuganquan.app.fastman.ui.i18n.LocalStrings
 import xuganquan.app.fastman.ui.i18n.UiStrings
+import xuganquan.app.fastman.ui.home.ChannelScreen
 import xuganquan.app.fastman.ui.home.HomeScreen
 import xuganquan.app.fastman.ui.library.FavoritesScreen
 import xuganquan.app.fastman.ui.library.HistoryScreen
@@ -93,6 +94,7 @@ fun MainScreen(vm: AppViewModel) {
     val search by vm.search.collectAsStateWithLifecycle()
     val searchInput by vm.searchInput.collectAsStateWithLifecycle()
     val home by vm.home.collectAsStateWithLifecycle()
+    val channelView by vm.channelView.collectAsStateWithLifecycle()
     val subscriptions by vm.subscriptions.collectAsStateWithLifecycle()
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val allFavorites by vm.allFavorites.collectAsStateWithLifecycle()
@@ -110,10 +112,13 @@ fun MainScreen(vm: AppViewModel) {
         }
     }
 
-    BackHandler(enabled = drawerState.isOpen || showSettings || player.video != null) {
+    BackHandler(
+        enabled = drawerState.isOpen || showSettings || channelView.active || player.video != null,
+    ) {
         when {
             drawerState.isOpen -> scope.launch { drawerState.close() }
             showSettings -> vm.closeSettings()
+            channelView.active -> vm.closeChannelView()
             player.video != null -> vm.closePlayer()
         }
     }
@@ -193,6 +198,14 @@ fun MainScreen(vm: AppViewModel) {
                         state = search,
                         selectedSite = selectedSite,
                         favorites = favorites,
+                        subscriptions = subscriptions,
+                    )
+
+                    channelView.active && tab == MainTab.HOME -> ChannelScreen(
+                        vm = vm,
+                        state = channelView,
+                        favorites = favorites,
+                        selectedSite = selectedSite,
                     )
 
                     tab == MainTab.HOME -> HomeScreen(
@@ -243,23 +256,7 @@ fun MainScreen(vm: AppViewModel) {
     if (updateState.dialogVisible && info != null) {
         AlertDialog(
             onDismissRequest = vm::dismissUpdateDialog,
-            title = { Text(strings.updateAvailable.format(info.versionName)) },
-            text = {
-                Column {
-                    if (info.changelog.isNotBlank()) {
-                        Text(
-                            text = strings.changelog,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = info.changelog,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                }
-            },
+            title = { Text(strings.updateAvailable.format(info.message)) },
             confirmButton = {
                 TextButton(onClick = vm::downloadUpdate) {
                     Text(strings.downloadAndInstall)

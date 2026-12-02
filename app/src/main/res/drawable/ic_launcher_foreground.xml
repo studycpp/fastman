@@ -1,30 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:pathData="M31,63.928c0,0 6.4,-11 12.1,-13.1c7.2,-2.6 26,-1.4 26,-1.4l38.1,38.1L107,108.928l-32,-1L31,63.928z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:endX="85.84757"
-                android:endY="92.4963"
-                android:startX="42.9492"
-                android:startY="49.59793"
-                android:type="linear">
-                <item
-                    android:color="#44000000"
-                    android:offset="0.0" />
-                <item
-                    android:color="#00000000"
-                    android:offset="1.0" />
-            </gradient>
-        </aapt:attr>
-    </path>
+
+    <!-- 超人披风 -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M44,40 C35,42 28,49 29,61 C35,55 39,51 46,48 Z" />
+    <!-- 双腿 -->
+    <path
+        android:pathData="M37,55 L29,62"
+        android:strokeColor="#1E88E5"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M39,57 L34,69"
+        android:strokeColor="#1E88E5"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round" />
+    <!-- 躯干 -->
+    <path
+        android:pathData="M37,55 L46,41"
+        android:strokeColor="#1E88E5"
+        android:strokeWidth="10"
+        android:strokeLineCap="round" />
+    <!-- 手臂 -->
+    <path
+        android:pathData="M46,41 L57,33"
+        android:strokeColor="#1E88E5"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+    <!-- 头部 -->
+    <path
+        android:fillColor="#F2C39B"
+        android:pathData="M51,25.5 a6.5,6.5 0 1 0 0,13 a6.5,6.5 0 1 0 0,-13 z" />
+    <!-- 头发 -->
+    <path
+        android:pathData="M45.4,28.8 C47,25.4 50.6,24.6 53.8,26.4"
+        android:strokeColor="#1B1B1B"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round" />
+    <!-- 胸前标志 -->
+    <path
+        android:fillColor="#F5C518"
+        android:pathData="M41.5,44 L44.5,47.5 L41.5,51 L38.5,47.5 Z" />
+
+    <!-- 播放按钮 -->
     <path
         android:fillColor="#FFFFFF"
-        android:fillType="nonZero"
-        android:pathData="M65.3,45.828l3.8,-6.6c0.2,-0.4 0.1,-0.9 -0.3,-1.1c-0.4,-0.2 -0.9,-0.1 -1.1,0.3l-3.9,6.7c-6.3,-2.8 -13.4,-2.8 -19.7,0l-3.9,-6.7c-0.2,-0.4 -0.7,-0.5 -1.1,-0.3C38.8,38.328 38.7,38.828 38.9,39.228l3.8,6.6C36.2,49.428 31.7,56.028 31,63.928h46C76.3,56.028 71.8,49.428 65.3,45.828zM43.4,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2c-0.3,-0.7 -0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C45.3,56.528 44.5,57.328 43.4,57.328L43.4,57.328zM64.6,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2s-0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C66.5,56.528 65.6,57.328 64.6,57.328L64.6,57.328z"
-        android:strokeWidth="1"
-        android:strokeColor="#00000000" />
+        android:pathData="M66,62 h14 a5,5 0 0 1 5,5 v14 a5,5 0 0 1 -5,5 h-14 a5,5 0 0 1 -5,-5 v-14 a5,5 0 0 1 5,-5 z" />
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M67.5,68.5 L79,74 L67.5,79.5 Z" />
 </vector>

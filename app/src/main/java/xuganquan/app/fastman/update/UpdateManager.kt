@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -24,14 +25,14 @@ import java.io.File
 
 data class UpdateInfo(
     val versionCode: Int,
-    val versionName: String,
+    val message: String,
     val apkUrl: String,
-    val changelog: String,
+    val apkFileName: String,
 )
 
 /**
- * 从远程 GitHub JSON 检查版本，使用系统 DownloadManager 下载 APK，
- * 最后通过 FileProvider 调起系统安装程序。
+ * 同时向 Gitee 与 GitHub 请求更新信息，采用最先解析成功的一份；
+ * 使用系统 DownloadManager 下载 APK，再通过 FileProvider 调起系统安装程序。
  */
 class UpdateManager(
     private val context: Context,
@@ -39,6 +40,7 @@ class UpdateManager(
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val checkScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val _completed = MutableSharedFlow<Pair<Long, Boolean>>(extraBufferCapacity = 4)
     val completed: SharedFlow<Pair<Long, Boolean>> = _completed.asSharedFlow()
 
@@ -71,44 +73,62 @@ class UpdateManager(
         )
     }
 
-    suspend fun check(url: String): Result<UpdateInfo> = runCatching {
+    /** 两个地址并发请求，返回最先解析成功的结果。 */
+    suspend fun check(): Result<UpdateInfo> {
+        val channel = Channel<Result<UpdateInfo>>(Channel.CONFLATED)
+        UPDATE_URLS.forEach { url ->
+            checkScope.launch { channel.send(runCatching { fetch(url) }) }
+        }
+        var lastError: Throwable? = null
+        repeat(UPDATE_URLS.size) {
+            val result = channel.receive()
+            if (result.isSuccess) return result
+            lastError = result.exceptionOrNull()
+        }
+        return Result.failure(lastError ?: IllegalStateException("更新检查失败"))
+    }
+
+    private suspend fun fetch(url: String): UpdateInfo {
         val text = http.getText(
             url = url,
             accept = "application/json",
             timeoutSeconds = 20,
         )
         val json = JSONObject(text)
+        val fromGitee = url.contains("gitee.com")
+        val suffix = if (fromGitee) "" else "2"
         val info = UpdateInfo(
-            versionCode = json.optInt("versionCode", 0),
-            versionName = json.optString("versionName").ifBlank { "新版本" },
-            apkUrl = json.optString("apkUrl"),
-            changelog = json.optString("changelog"),
+            versionCode = json.optInt("version_code", 0),
+            message = json.optString("version_info$suffix").trim(),
+            apkUrl = json.optString("download_url$suffix").trim(),
+            apkFileName = json.optString("version_filename").trim(),
         )
-        require(info.versionCode > 0) { "远程 JSON 缺少 versionCode" }
-        require(info.apkUrl.startsWith("http")) { "远程 JSON 缺少 apkUrl" }
-        info
+        require(info.versionCode > 0) { "更新文件缺少 version_code" }
+        require(info.apkUrl.startsWith("http")) { "更新文件缺少下载地址" }
+        return info.copy(
+            message = info.message.ifBlank { "v${info.versionCode}" },
+            apkFileName = info.apkFileName.ifBlank { "fastman.apk" },
+        )
     }
 
     fun download(info: UpdateInfo): Long {
         val request = DownloadManager.Request(Uri.parse(info.apkUrl))
-            .setTitle("Fastman ${info.versionName}")
+            .setTitle("Fastman ${info.message}")
             .setDescription("正在下载更新")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setMimeType("application/vnd.android.package-archive")
             .setDestinationInExternalFilesDir(
                 context,
                 Environment.DIRECTORY_DOWNLOADS,
-                fileName(info.versionName),
+                info.apkFileName,
             )
         return downloadManager.enqueue(request)
     }
 
-    fun fileName(versionName: String): String = "fastman-$versionName.apk"
-
-    fun install(versionName: String): Result<Unit> = runCatching {
+    fun install(fileName: String): Result<Unit> = runCatching {
         val file = File(
             context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS),
-            fileName(versionName),
+            fileName,
         )
         require(file.exists()) { "更新包不存在，请重新下载" }
 
@@ -133,6 +153,13 @@ class UpdateManager(
             Intent(Intent.ACTION_VIEW)
                 .setDataAndType(uri, "application/vnd.android.package-archive")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+
+    private companion object {
+        val UPDATE_URLS = listOf(
+            "https://gitee.com/studycpp/fastman/raw/master/fastman_update.json",
+            "https://github.com/studycpp/fastman/raw/main/fastman_update.json",
         )
     }
 }

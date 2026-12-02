@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.KeyboardArrowRight
@@ -22,7 +21,6 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -61,7 +59,6 @@ fun SettingsScreen(
     var seekDialog by remember { mutableStateOf(false) }
     var themeDialog by remember { mutableStateOf(false) }
     var languageDialog by remember { mutableStateOf(false) }
-    var urlDialog by remember { mutableStateOf(false) }
 
     LazyColumn(Modifier.fillMaxSize()) {
         item {
@@ -163,12 +160,6 @@ fun SettingsScreen(
                         vm.updateSettings { it.copy(autoCheckUpdate = enabled) }
                     },
                 )
-                SettingRow(
-                    title = strings.updateUrl,
-                    value = settings.updateUrl,
-                    onClick = { urlDialog = true },
-                    maxValueLines = 1,
-                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -203,7 +194,7 @@ fun SettingsScreen(
                     updateState.available.versionCode > BuildConfig.VERSION_CODE
                 ) {
                     Text(
-                        text = strings.updateAvailable.format(updateState.available.versionName),
+                        text = strings.updateAvailable.format(updateState.available.message),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -312,35 +303,6 @@ fun SettingsScreen(
             selected = settings.language,
             onSelect = { value -> vm.updateSettings { it.copy(language = value) } },
             onDismiss = { languageDialog = false },
-        )
-    }
-
-    if (urlDialog) {
-        var text by remember(settings.updateUrl) { mutableStateOf(settings.updateUrl) }
-        AlertDialog(
-            onDismissRequest = { urlDialog = false },
-            title = { Text(strings.updateUrl) },
-            text = {
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    singleLine = false,
-                    maxLines = 3,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        vm.updateSettings { it.copy(updateUrl = text.trim()) }
-                        urlDialog = false
-                    },
-                ) { Text(strings.confirm) }
-            },
-            dismissButton = {
-                TextButton(onClick = { urlDialog = false }) { Text(strings.cancel) }
-            },
         )
     }
 }

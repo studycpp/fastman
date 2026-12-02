@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.QueueMusic
@@ -51,7 +53,6 @@ import java.util.concurrent.TimeUnit
 
 fun siteLogoRes(logo: String): Int = when (logo) {
     "youtube" -> R.drawable.ic_site_youtube
-    "bilibili" -> R.drawable.ic_site_bilibili
     else -> 0
 }
 
@@ -185,6 +186,8 @@ fun VideoRow(
     modifier: Modifier = Modifier,
     previewPlayer: ExoPlayer? = null,
     siteLogo: String? = null,
+    channelSubscribed: Boolean? = null,
+    onToggleChannelSubscription: (() -> Unit)? = null,
     extraActions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -224,7 +227,33 @@ fun VideoRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
+                if (channelSubscribed != null && onToggleChannelSubscription != null) {
+                    IconButton(
+                        onClick = onToggleChannelSubscription,
+                        modifier = Modifier.size(28.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (channelSubscribed) {
+                                Icons.Filled.Star
+                            } else {
+                                Icons.Filled.StarBorder
+                            },
+                            contentDescription = if (channelSubscribed) {
+                                strings.unsubscribe
+                            } else {
+                                strings.subscribe
+                            },
+                            tint = if (channelSubscribed) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
             }
             Spacer(Modifier.height(2.dp))
             Row {
