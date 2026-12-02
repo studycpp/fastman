@@ -41,7 +41,7 @@ class AppContainer(application: Application) {
     }
 
     private suspend fun seedSites() {
-        if (database.siteDao().count() > 0) return
+        database.siteDao().deleteNotIn(SiteKind.entries.map { it.id })
         database.siteDao().insertAll(
             SiteKind.entries.mapIndexed { index, kind ->
                 SiteEntity(

@@ -21,6 +21,9 @@ interface SiteDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<SiteEntity>)
+
+    @Query("DELETE FROM sites WHERE id NOT IN (:siteIds)")
+    suspend fun deleteNotIn(siteIds: List<String>)
 }
 
 @Dao

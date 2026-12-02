@@ -14,7 +14,6 @@ class VideoRepository(http: HttpClient) {
     private val apis: Map<String, SiteApi> = listOf(
         YouTubeApi(http),
         BilibiliApi(http),
-        TikTokApi(http),
     ).associateBy { it.siteId }
 
     private fun api(siteId: String): SiteApi =

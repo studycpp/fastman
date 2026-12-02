@@ -1,6 +1,7 @@
 package xuganquan.app.fastman.ui
 
 import android.app.Application
+import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -37,6 +38,7 @@ import xuganquan.app.fastman.data.db.QueueEntity
 import xuganquan.app.fastman.data.db.SiteEntity
 import xuganquan.app.fastman.data.db.SubscriptionEntity
 import xuganquan.app.fastman.data.model.ChannelFeed
+import xuganquan.app.fastman.data.model.SiteKind
 import xuganquan.app.fastman.data.model.StreamInfo
 import xuganquan.app.fastman.data.model.Video
 import xuganquan.app.fastman.data.model.toFavoriteEntity
@@ -116,11 +118,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         AppSettings(),
     )
 
-    val sites: StateFlow<List<SiteEntity>> = database.siteDao().observeAll().stateIn(
-        viewModelScope,
-        SharingStarted.Eagerly,
-        emptyList(),
-    )
+    val sites: StateFlow<List<SiteEntity>> = database.siteDao().observeAll()
+        .map { list -> list.filter { SiteKind.fromId(it.id) != null } }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            emptyList(),
+        )
 
     val selectedSite: StateFlow<SiteEntity?> = combine(sites, settings) { list, config ->
         list.firstOrNull { it.id == config.selectedSiteId } ?: list.firstOrNull()
@@ -277,6 +281,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     // ---------------- 站点与标签 ----------------
 
     fun selectTab(value: MainTab) {
+        _showSettings.value = false
         _tab.value = value
         if (value == MainTab.HOME) ensureHomeLoaded()
     }
@@ -386,6 +391,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     // ---------------- 播放 ----------------
 
     fun playNow(video: Video) {
+        if (openBilibiliPage(video)) return
         viewModelScope.launch {
             stopPreview()
             val minIndex = database.queueDao().minSortIndex() ?: 0
@@ -395,8 +401,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun playQueueItem(item: QueueEntity) {
+        val video = item.toVideo()
+        if (openBilibiliPage(video)) return
         updateHistoryPosition()
-        startPlayback(item.toVideo(), item.id)
+        startPlayback(video, item.id)
+    }
+
+    private fun openBilibiliPage(video: Video): Boolean {
+        if (video.siteId != SiteKind.BILIBILI.id) return false
+        stopPreview()
+        val url = video.pageUrl.ifBlank { "https://www.bilibili.com/video/${video.videoId}" }
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { getApplication<Application>().startActivity(intent) }
+            .onFailure { notifyMessage(it.message ?: ui.videoError) }
+        return true
     }
 
     private fun startPlayback(video: Video, queueId: Long?) {

@@ -9,7 +9,6 @@ enum class SiteKind(
 ) {
     YOUTUBE("youtube", "YouTube", "youtube", "https://www.youtube.com"),
     BILIBILI("bilibili", "Bilibili", "bilibili", "https://www.bilibili.com"),
-    TIKTOK("tiktok", "TikTok", "tiktok", "https://www.tiktok.com"),
     ;
 
     companion object {

@@ -8,7 +8,7 @@ import xuganquan.app.fastman.data.model.ChannelInfo
 import xuganquan.app.fastman.data.prefs.StreamFormat
 
 /**
- * 匿名数据源接口。三个站点各自实现搜索、频道订阅抓取、直链解析。
+ * 匿名数据源接口。各站点分别实现搜索、频道订阅抓取、直链解析。
  */
 interface SiteApi {
     val siteId: String

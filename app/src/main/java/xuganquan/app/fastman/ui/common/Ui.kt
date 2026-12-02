@@ -52,7 +52,6 @@ import java.util.concurrent.TimeUnit
 fun siteLogoRes(logo: String): Int = when (logo) {
     "youtube" -> R.drawable.ic_site_youtube
     "bilibili" -> R.drawable.ic_site_bilibili
-    "tiktok" -> R.drawable.ic_site_tiktok
     else -> 0
 }
 
