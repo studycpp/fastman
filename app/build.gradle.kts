@@ -4,6 +4,12 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+
+val appVersionCode = 100
+val appVersionName = "1.00"
+val appFileName = "fastman"
+
+
 android {
     namespace = "xuganquan.app.fastman"
     compileSdk {
@@ -23,6 +29,16 @@ android {
         buildConfig = true
     }
 
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -34,6 +50,19 @@ android {
             "/META-INF/DEPENDENCIES",
             "/META-INF/INDEX.LIST",
         )
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.outputs.forEach { output ->
+            output.outputFileName.set("${appFileName}_v${appVersionName}_debug.apk")
+        }
+    }
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.outputs.forEach { output ->
+            output.outputFileName.set("${appFileName}_v${appVersionName}.apk")
+        }
     }
 }
 
